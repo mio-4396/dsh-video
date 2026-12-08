@@ -1,0 +1,61 @@
+{
+  "name": "dsh-video",
+  "version": "0.1.0",
+  "description": "Watch videos inside DeepSeek Harness: subtitles, speech (Whisper), on-screen text (OCR), and keyframes — local files or URLs, no cloud API.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.0.1-rc <2"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "video",
+    "subtitle",
+    "ocr",
+    "whisper",
+    "asr",
+    "ffmpeg",
+    "agent"
+  ],
+  "author": "mio-4396",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mio-4396/dsh-video.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mio-4396/dsh-video/issues"
+  },
+  "homepage": "https://github.com/mio-4396/dsh-video#readme"
+}

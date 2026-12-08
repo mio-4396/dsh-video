@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Video reader",
+    "description": "Let the agent watch videos locally: Whisper transcribes the speech, OCR reads the on-screen text (slides, code, UI, burned-in subtitles), and ffmpeg saves keyframes. Produces a time-indexed viewing report. Files never leave the machine."
+  }
+}
