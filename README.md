@@ -83,24 +83,69 @@ DSHVID_CACHE=E:\video-cache
 
 抽帧用的临时目录也建在 `cache/` 下，分析结束即删。不需要任何旧结果时直接删 `cache/`。
 
-## 环境要求
+## 安装
 
-插件自带 ffmpeg/ffprobe 二进制。OCR 与语音依赖本机 Python：
+### 1. 装插件
+
+DSH → 设置 → 插件 → 添加插件，选这个目录；或者交给 agent：
 
 ```
-Python 3.12
-pip: rapidocr onnxruntime-directml faster-whisper
-模型: faster-whisper-large-v3 → <目录>/models/faster-whisper-large-v3/
+plugin_manager(install_bundle, target: <这个目录>)
 ```
 
-模型目录按以下顺序查找，也可以用 `DSHVID_MODELS` 指定：
+装完后 `video_probe` / `video_watch` / `video_frame` 出现在工具列表里。
+
+### 2. 装 Python 侧依赖
+
+插件外壳是 Node，重活在 Python 里。需要 Python 3.10+：
+
+```
+pip install rapidocr onnxruntime-directml faster-whisper yt-dlp
+```
+
+| 包 | 作用 | 缺了会怎样 |
+|---|---|---|
+| `rapidocr` | 画面文字 OCR | 报告里没有「画面文字」段 |
+| `onnxruntime-directml` | 让 OCR 走 GPU（Windows） | 退回 CPU，每帧慢约 4 倍 |
+| `faster-whisper` | 语音转写 | 只剩字幕与 OCR，听不到人说话 |
+| `yt-dlp` | 下载网络视频 | 只能看本地文件 |
+
+ffmpeg 由 npm 依赖 `ffmpeg-static` 提供；该包被沙箱拦掉安装脚本时，手动跑 `node node_modules/ffmpeg-static/install.js`，或装一个系统 ffmpeg（会从 PATH 找）。
+
+### 3. 下 Whisper 模型
+
+约 2.9 GB：
+
+```
+HF_ENDPOINT=https://hf-mirror.com python -c "from huggingface_hub import snapshot_download as d; d('Systran/faster-whisper-large-v3', local_dir='models/faster-whisper-large-v3')"
+```
+
+模型目录查找顺序（也可用 `DSHVID_MODELS` 直接指定）：
 
 1. `$DSHVID_MODELS`
 2. `<插件目录>/models`
 3. `<插件目录>/../video-models`
-4. `D:\WORK1\video-models`
+4. `~/.dsh/dsh-video/models`
 
-Python 解释器：`DSHVID_PYTHON` → `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` → PATH。
+找不到任何模型时，把 `small` 交给 faster-whisper 让它自己去下（74 MB，质量差一些，能用）。
+
+### 4. 验证
+
+```
+python scripts/video_engine.py probe <任意视频>
+```
+
+打印出时长与分辨率就成了。
+
+### 环境变量
+
+| 变量 | 作用 |
+|---|---|
+| `DSHVID_PYTHON` | Python 解释器路径 |
+| `DSHVID_MODELS` | Whisper 模型目录 |
+| `DSHVID_CACHE` | 缓存根目录（默认插件目录下 `cache/`） |
+| `DSHVID_CACHE_MAX_MB` | 下载视频缓存上限，默认 2048 |
+| `DSHVID_FFMPEG` / `DSHVID_FFPROBE` | 显式指定二进制 |
 
 没有 GPU 时自动退回 CPU（Whisper 约 1.5x 实时、OCR 每帧 2–4 秒），能跑但慢。
 

@@ -60,18 +60,19 @@ def emit(obj):
 
 
 def find_bin(name, env_var):
-    """定位 ffmpeg / ffprobe。优先 env、其次插件 node_modules、本机常见安装、最后 PATH。"""
+    """定位 ffmpeg / ffprobe：环境变量 → 插件自带 → 常见安装位置 → PATH。"""
     p = os.environ.get(env_var)
     if p and Path(p).is_file():
         return p
     exe = name + (".exe" if os.name == "nt" else "")
     cands = [
-        HERE.parent / "node_modules" / "ffmpeg-static" / exe,
+        HERE.parent / "node_modules" / "ffmpeg-static" / exe,   # npm 依赖 ffmpeg-static
         HERE.parent / "bin" / exe,
-        Path(r"D:\dsh-tools\ffmpeg\ffmpeg-master-latest-win64-gpl\bin") / exe,
-        Path(r"C:\ffmpeg\bin") / exe,
-        Path(__file__).resolve().parent.parent.parent / "ffmpeg" / exe,
     ]
+    for base in (r"C:\ffmpeg\bin", r"C:\Program Files\ffmpeg\bin",
+                 os.path.expandvars(r"%LOCALAPPDATA%\ffmpeg\bin"),
+                 os.path.expanduser("~/ffmpeg/bin")):
+        cands.append(Path(base) / exe)
     for c in cands:
         if c.is_file():
             return str(c)
@@ -815,7 +816,7 @@ def main():
 
 
 def default_model():
-    """模型目录候选：环境变量 → 插件内 models → 兄弟目录 video-models → 常见工具盘。"""
+    """模型目录候选：环境变量 → 插件内 models → 同级 video-models → 用户目录。"""
     cands = []
     env = os.environ.get("DSHVID_MODELS")
     if env:
@@ -823,11 +824,11 @@ def default_model():
     cands += [
         HERE.parent / "models",
         HERE.parent.parent / "video-models",
-        Path(r"D:\WORK1\video-models"),
-        Path(r"D:\dsh-tools\models"),
+        Path.home() / ".dsh" / "dsh-video" / "models",
     ]
     for base in cands:
-        for name in ("faster-whisper-large-v3", "faster-whisper-medium", "faster-whisper-small"):
+        for name in ("faster-whisper-large-v3", "faster-whisper-turbo",
+                     "faster-whisper-medium", "faster-whisper-small"):
             p = base / name
             if (p / "model.bin").is_file():
                 return p
